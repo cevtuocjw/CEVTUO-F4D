@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CEVTUO F4D · 豆瓣链接或片名，交给 Downie 4 整季下载</title>
+<meta name="description" content="Cevtuo F4D 提供 macOS 图形程序（macOS App）与 Tuna 脚本两种分发：给出豆瓣链接、播放页链接、m3u8 或片名，自动找在线片源、真校验能播，再交给 Downie 4 下载；电视剧整季一次下完。">
+<meta name="theme-color" content="#050505">
+<meta property="og:title" content="CEVTUO F4D · 豆瓣链接或片名，交给 Downie 4 整季下载">
+<meta property="og:description" content="先校验能播，再交给 Downie 4。macOS App 与 Tuna 脚本两种分发；整季批量校验、失败自动换源。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://f4d.cevtuo.com/">
+<meta property="og:image" content="https://f4d.cevtuo.com/assets/og.png">
+<link rel="icon" href="assets/favicon.png">
+<link rel="stylesheet" href="style.css?v=20261230f">
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+
+<header class="hero" id="top">
+  <nav class="topbar" aria-label="页首">
+    <a href="#download">下载</a>
+    <span class="wordmark">CEVTUO</span>
+    <a href="#cli">命令行 ↓</a>
+  </nav>
+  <div class="hero__stage">
+    <h1 class="monument" aria-label="CEVTUO F4D">F4D</h1>
+  </div>
+  <div class="hero__copy">
+    <p class="lede">给出豆瓣链接、播放页链接或片名，自动找在线片源、校验能播，再交给 Downie 4；电视剧整季一次下完。</p>
+    <p class="fact">macOS App + Tuna 脚本 · Downie 4 4.13+ · 系统 Python 3.9，零依赖</p>
+  </div>
+  <div class="hero__foot">
+    <span>Tuna 动作名「下载影视」 · v1.0 · 2026-12-30</span>
+    <div class="hero__links">
+      <a class="textlink" href="dist/cevtuo-f4d-1.0.zip" download>只要 Tuna 脚本 (.zip) ↓</a>
+      <a class="btn" href="dist/CEVTUO-F4D-1.0.app.zip" download>下载 macOS App (.zip) ↓</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- 现场演示：输入片名，看会生成什么文件名 -->
+  <section class="builder" id="builder" aria-labelledby="builderTitle">
+    <div class="builder__in">
+      <h2 id="builderTitle" data-reveal>输入片名，看 F4D 会生成什么</h2>
+      <div class="builder__grid">
+        <form class="builder__form" id="bForm" data-reveal style="--d:80ms" onsubmit="return false">
+          <div class="field">
+            <label for="bTitle">片名（可以带季名，比如「示例剧集 第二季」）</label>
+            <input type="text" id="bTitle" value="示例电影" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="field">
+            <span class="lab" id="bTypeLab">类型</span>
+            <div class="seg" role="group" aria-labelledby="bTypeLab">
+              <button type="button" id="bMovie" aria-pressed="true">电影</button>
+              <button type="button" id="bTv" aria-pressed="false">电视剧</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="bYear">年份（建议带上，避免同名歧义）</label>
+            <input type="text" id="bYear" value="2026" inputmode="numeric" autocomplete="off">
+          </div>
+          <div class="field" id="bSeasonField" hidden>
+            <label for="bSeason">季</label>
+            <select id="bSeason">
+              <option value="第一季">第一季</option>
+              <option value="第二季" selected>第二季</option>
+              <option value="第三季">第三季</option>
+              <option value="第四季">第四季</option>
+              <option value="第五季">第五季</option>
+            </select>
+          </div>
+          <div class="chips" aria-label="换一组示例">
+            <button type="button" data-example="movie">示例电影 2026</button>
+            <button type="button" data-example="series">示例剧集 第二季</button>
+            <button type="button" data-example="imdb">示例影片 1999</button>
+            <button type="button" data-example="ambiguous">常见片名</button>
+          </div>
+        </form>
+        <div class="builder__out" data-ui aria-live="polite">
+          <pre><code id="bCmd"><span class="prompt">$ 下载影视 示例电影 2026</span></code></pre>
+          <div class="outfiles" id="bFiles"><span>示例电影 (2026) 1080p.mp4</span></div>
+          <p class="builder__note" id="bNote">示例：清晰度以校验出的最高档为准（1080p / 720p / 480p）；实际片源与清晰度以搜索校验结果为准。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 功能：小证明挨着文字 -->
+  <section class="features" id="features" aria-labelledby="featuresTitle">
+    <div class="features__in">
+      <h2 id="featuresTitle" data-reveal>连到 Downie 之前，先确认能播</h2>
+      <div class="features__grid">
+      <div class="modules">
+
+        <article class="module">
+          <div class="panel" data-ui data-reveal>
+<pre><code>https://movie.douban.com/subject/12345678/
+id:12345678
+https://example-player.test/dianying/000000.html
+https://www.imdb.com/title/tt0000000/
+片名 年份
+剪贴板（无参数时）</code></pre>
+          </div>
+          <div class="module__text" data-reveal style="--d:90ms">
+            <h3>六种输入都认</h3>
+            <p>豆瓣条目链接最准；播放页链接直接下那个站；IMDb / TMDB 只取片名再去查豆瓣。</p>
+            <p>片名带年份可以消歧；什么都不带时读剪贴板。</p>
+          </div>
+        </article>
+
+        <article class="module">
+          <div class="panel" data-ui data-reveal>
+<pre><code><span class="dim">主清单</span>   最高 BANDWIDTH 变体
+<span class="dim">子清单</span>   必须有 #EXTINF
+<span class="dim">首片 ts</span>  200 / 206 且非空
+<span class="dim">结果</span>      OK 1920x1080
+<span class="dim">失败</span>      换下一个变体再试</code></pre>
+          </div>
+          <div class="module__text" data-reveal style="--d:90ms">
+            <h3>三道关都过才算源</h3>
+            <p>不是拿到链接就交出去：GET Range 拉主清单，取最高码率变体，子清单要有分片，再拉第一个 ts 必须 200 或 206 且非空。</p>
+            <p>校验通过的按分辨率从高到低排序，首个做主源，其余留作备源。</p>
+          </div>
+        </article>
+
+        <article class="module">
+          <div class="panel" data-ui data-reveal>
+<pre><code>cdn-1.example  1920x1080  103 段   <span class="bright">主源</span>
+cdn-2.example  1920x1080  2879 段  备源
+cdn-3.example  1920x1080  2851 段  备源
+45 秒没有 .downiepart → 换下一个备源</code></pre>
+          </div>
+          <div class="module__text" data-reveal style="--d:90ms">
+            <h3>下不动就自动换源</h3>
+            <p>Downie 在跑、有空槽位、过了 45 秒宽限期仍没开始，就判这次源失败，换下一个校验过的备源重提交。</p>
+            <p>每换一次源宽限期加 15 秒，最多 120 秒。</p>
+          </div>
+        </article>
+
+        <article class="module">
+          <div class="panel" data-ui data-reveal>
+<pre><code>~/Downloads/示例剧集 第二季 (2026)/
+  示例剧集 S02E01.mp4
+  示例剧集 S02E02.mp4
+  示例剧集 S02E03.mp4
+  示例剧集 S02E04.mp4
+  示例剧集 S02E05.mp4
+  示例剧集 S02E06.mp4</code></pre>
+          </div>
+          <div class="module__text" data-reveal style="--d:90ms">
+            <h3>整季一次下完</h3>
+            <p>详情页里至少有两个带集号的播放链接才算剧集；季号从「第二季 / Season 2」里取。</p>
+            <p>电视剧自动建子目录，文件名统一为「剧名 S02E01.mp4」；想先试水加 --limit 1。</p>
+          </div>
+        </article>
+
+        <article class="module">
+          <div class="panel" data-ui data-reveal>
+<pre><code>《示例电影》 (2026) · 电影 · 保存到 ~/Downloads
+  正片  示例电影 (2026) 1080p.mp4  (1.2 GB)
+状态：全部完成（1/1）</code></pre>
+          </div>
+          <div class="module__text" data-reveal style="--d:90ms">
+            <h3>后台盯完，重复下载会绕开</h3>
+            <p>独立进程盯 Downie 的 History.db 和 .downiepart，完成弹系统通知；Downie 被关掉 25 秒内自动拉起并续上。</p>
+            <p>同一条 URL 下过会让 Downie 弹确认框卡住队列，所以提交前先比对历史，本地已有同名文件就直接跳过。</p>
+          </div>
+        </article>
+
+      </div>
+      <aside class="features__aside" data-reveal style="--d:120ms">
+        <div class="panel" data-ui>
+<pre><code>下载影视 · 自检（--doctor）
+
+Downie 4            4.13.9
+进程                运行中
+History.db          可读（61 条完成记录）
+保存目录            ~/Downloads
+可用空间            204 GB
+系统代理            http://127.0.0.1:7890
+豆瓣接口            OK
+搜索引擎            google / brave
+                    duckduckgo / bing
+                    至少一个可用</code></pre>
+        </div>
+      </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- 两种分发：macOS App + Tuna 脚本 -->
+  <section class="ways" id="download" aria-labelledby="waysTitle">
+    <div class="ways__in">
+      <h2 id="waysTitle" data-reveal>下载 Cevtuo F4D</h2>
+      <p class="ways__lede" data-reveal style="--d:80ms">macOS App 是带界面的图形程序；Tuna 脚本是原来的零依赖命令行脚本，也能在 Tuna 里发片名或链接自动唤起 App。两个压缩包都带 README，可以同时安装。</p>
+      <div class="ways__grid">
+        <article class="way way--app" data-reveal>
+          <h3 class="way__name">CEVTUO F4D.app</h3>
+          <p class="way__desc">macOS App（推荐）：解压后拖进「应用程序」即可打开。任务列表里每条线路都是按钮，点一下切源重提交；可暂停、停止、重试，进度与 Downie 对齐；已结束任务默认折叠；可改保存位置；删除单条或清空记录；退出 App 不留后台进程。</p>
+          <ul class="way__list">
+            <li>窗口界面：任务、线路、进度、速度一眼可见</li>
+            <li>系统通知；完成后在 Finder 中显示</li>
+            <li>遇到人机校验页面可一键交给 Downie 4 嗅探</li>
+            <li>Tuna 发来的片名或链接自动打开 App 处理</li>
+          </ul>
+          <a class="way__btn way__btn--light" href="dist/CEVTUO-F4D-1.0.app.zip" download>下载 macOS App (.zip) · 约 175 KB ↓</a>
+          <p class="way__meta">CEVTUO-F4D-1.0.app.zip · sha256 18ae2315… · macOS 12+（Apple Silicon / Intel）</p>
+        </article>
+        <article class="way way--script" data-reveal style="--d:90ms">
+          <h3 class="way__name">downie-movie.py</h3>
+          <p class="way__desc">Tuna 脚本 / 命令行：原本的 Tuna 脚本，只依赖系统 /usr/bin/python3（3.9）与 curl 兜底，无需 pip。放进 ~/Library/Scripts 并重启 Tuna，就能在 Tuna 里用「下载影视」；也可以直接在终端跑命令。</p>
+          <ul class="way__list">
+            <li>Tuna：发片名 / 链接 → 自动打开 App 并开始处理</li>
+            <li>--dry-run 只找源并逐集校验，不下载</li>
+            <li>--status / --jobs / --doctor 看进度与自检</li>
+            <li>--set-dest / --limit / --force / --gui</li>
+          </ul>
+          <a class="way__btn way__btn--dark" href="dist/cevtuo-f4d-1.0.zip" download>下载 Tuna 脚本 (.zip) · 约 31 KB ↓</a>
+          <p class="way__meta">cevtuo-f4d-1.0.zip · sha256 24ef66d4… · 内含 downie-movie.py / README.md / VERSION</p>
+        </article>
+      </div>
+      <p class="ways__foot">两者都需要 macOS + Downie 4（实测 4.13.9）· 版本 v1.0 · 2026-12-30</p>
+    </div>
+  </section>
+
+  <!-- 演示视频（真实录屏） -->
+  <section class="demo" id="demo" aria-labelledby="demoTitle">
+    <div class="demo__in">
+      <h2 id="demoTitle" data-reveal>See it running</h2>
+      <p class="demo__lede" data-reveal style="--d:80ms">18 秒实时录屏（macOS App）：解析一条 HLS 地址，交给 Downie 4，看进度与速度，完成，再在 Finder 中显示。没有剪辑加速。脚本模式下同样的流程在 Tuna / 终端里运行。</p>
+      <video class="demo__video" data-reveal style="--d:120ms" autoplay muted loop playsinline controls poster="assets/demo-poster.jpg" width="1120" height="760">
+        <source src="assets/demo.mp4" type="video/mp4">
+        浏览器无法播放内嵌视频：<a href="assets/demo.mp4">下载演示视频 (mp4, 18 s)</a>
+      </video>
+    </div>
+  </section>
+
+  <!-- 三种任务形态（示例数据） -->
+  <section class="showcase" id="cases" aria-labelledby="scTitle">
+    <div class="showcase__plate" data-reveal>
+      <div class="showcase__plate-inner" data-ui>
+<pre><code id="scPlate">类型    电影 · 正片
+条目    示例电影 (2026)
+站点    努努影院 · 正片
+线路    cdn-1.example  1920x1080  103 段   主源
+        cdn-2.example  1920x1080  2879 段  备源
+        cdn-3.example  1920x1080  2851 段  备源
+落盘    示例电影 (2026) 1080p.mp4
+状态    全部完成（1/1）</code></pre>
+      </div>
+    </div>
+    <div class="showcase__side">
+      <div class="tabs" role="tablist" aria-label="三种任务形态（示例）">
+        <button type="button" role="tab" id="tab-movie" aria-selected="true" aria-controls="scPanel" data-case="movie">电影正片</button>
+        <button type="button" role="tab" id="tab-series" aria-selected="false" aria-controls="scPanel" data-case="series" tabindex="-1">电视剧整季</button>
+        <button type="button" role="tab" id="tab-imdb" aria-selected="false" aria-controls="scPanel" data-case="imdb" tabindex="-1">IMDb 链接</button>
+      </div>
+      <div class="showcase__mid" id="scPanel" role="tabpanel" aria-labelledby="tab-movie">
+        <h2 id="scTitle" data-reveal>正片 · 1920×1080 · 多条备源</h2>
+        <p id="scDesc" data-reveal style="--d:80ms">电影正片线路解出多条 1080p 流，全部通过「主清单 → 变体 → 首片 ts」校验；首条交给 Downie 4 做主源，其余留作备源，失败时自动换源重提交。（以下均为示例数据）</p>
+      </div>
+      <div class="showcase__actions">
+        <a href="dist/CEVTUO-F4D-1.0.app.zip" download>下载 macOS App (.zip)</a>
+        <a href="#cli">看命令行速查</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 流程：行内列 -->
+  <section class="how" id="how" aria-labelledby="howTitle">
+    <div class="how__col">
+      <h2 id="howTitle" data-reveal>从一条链接到硬盘上的文件</h2>
+
+      <div class="stage" id="install" data-reveal>
+        <p><b>安装。</b>推荐直接装 macOS App：解压、拖进「应用程序」、打开即可。只想用 Tuna / 命令行的话装脚本也可以；两者可以同时装，Tuna 发来的片名或链接会自动交给 App 处理。</p>
+<pre><code><span class="dim"># ① macOS App（推荐）</span>
+unzip CEVTUO-F4D-1.0.app.zip
+mv "CEVTUO F4D.app" /Applications/ &amp;&amp; open "/Applications/CEVTUO F4D.app"
+
+<span class="dim"># ② Tuna 脚本（可与 App 同装）</span>
+unzip cevtuo-f4d-1.0.zip
+cp cevtuo-f4d/downie-movie.py ~/Library/Scripts/
+chmod +x ~/Library/Scripts/downie-movie.py
+<span class="dim"># 重启 Tuna 后输入：下载影视 示例电影 2026（会自动打开 App 处理）</span></code></pre>
+      </div>
+
+      <div class="stage" data-reveal>
+        <p><b>先定片。</b>豆瓣 suggest 接口找条目，再取年份、是否剧集和集数。只输入「常见片名」这种会匹配到多部的片名时，脚本列出候选，不下载也不弹窗，带上年份重跑就行。</p>
+<pre><code>$ 下载影视 示例电影 2026
+豆瓣 12345678 · 电影 · 2026</code></pre>
+      </div>
+
+      <div class="stage" data-reveal>
+        <p><b>再找源。</b>先直搜努努影院（只有 nnyy.in 这个域名可用），不够再按 google、brave、duckduckgo、bing 的顺序走国外引擎，不用百度。被拦的引擎自动冷却跳下一个，命中的候选按站点、标题、年份和「在线观看」打分。</p>
+<pre><code>候选  https://example-player.test/dianying/000000.html  58 分
+候选  https://example-search.test/film/000000.html      31 分</code></pre>
+      </div>
+
+      <div class="stage" data-reveal>
+        <p><b>真校验后才交出去。</b>Python 把候选页里的播放地址真解出来：努努 /_gp 接口、苹果 CMS 的 player_aaaa、var now、iframe 与页面字面量 m3u8 都认。然后逐个拉一遍主清单、最高码率变体和第一个分片，三关都过才排进主备源。</p>
+<pre><code>verify https://cdn-1.example/hls/index.m3u8  -> OK 1920x1080
+verify https://cdn-2.example/hls/index.m3u8  -> OK 1920x1080
+verify https://cdn-3.example/hls/index.m3u8  -> OK 1920x1080</code></pre>
+      </div>
+
+      <div class="stage" data-reveal>
+        <p><b>交给 Downie 4，然后盯到结束。</b>提交的是 downie://XUOpenURL 直链（Downie 的 HLSDirectDownloader，不走页面嗅探）。后台独立进程盯 History.db 新记录与 .downiepart：完成弹系统通知，排队不误判，失败换备源。</p>
+<pre><code>《示例电影》 (2026) · 电影 · 保存到 ~/Downloads
+  正片  示例电影 (2026) 1080p.mp4  (1.2 GB)
+状态：全部完成（1/1）</code></pre>
+      </div>
+
+      <div class="how__cli" id="cli" data-reveal>
+        <h3>命令行速查</h3>
+<pre><code>~/Library/Scripts/downie-movie.py --dry-run 示例剧集 第二季  只找源 + 校验，不下载
+~/Library/Scripts/downie-movie.py --status                最近任务逐集进度
+~/Library/Scripts/downie-movie.py --jobs                  最近 10 个任务
+~/Library/Scripts/downie-movie.py --doctor                自检：Downie / 目录 / 代理 / 豆瓣 / 引擎
+~/Library/Scripts/downie-movie.py --set-dest ~/Movies     改下载目录（持久）
+~/Library/Scripts/downie-movie.py --limit 1 示例剧集 第二季 只下前 1 集
+~/Library/Scripts/downie-movie.py --force 示例电影          同一条源下过也强制重下</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- 常见问题 -->
+  <section class="faq" id="faq" aria-labelledby="faqTitle">
+    <div class="faq__in">
+      <h2 id="faqTitle" data-reveal>常见问题</h2>
+      <div class="faq__list" data-reveal style="--d:80ms">
+        <details open>
+          <summary>需要提前装什么？<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
+          <div class="answer"><p>macOS、Downie 4（实测 4.13.9）和系统自带的 /usr/bin/python3（3.9）。没有 pip 依赖，curl 只做兜底；脚本走系统证书链，不会被代理证书拦。</p></div>
+        </details>
+        <details>
+          <summary>下载的文件放在哪？<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
+          <div class="answer"><p>保存目录 /Volumes/WD_BLACK/newmovie 存在且可写就放那里，否则 ~/Downloads。电影直接放目录里；电视剧建子目录「剧名 (年份)/」。要永久换目录用 --set-dest，单次换用 --dest。</p></div>
+        </details>
+        <details>
+          <summary>为什么有时候先列出几个候选？<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
+          <div class="answer"><p>只输入「常见片名」这种会匹配到多部的片名时，脚本列出候选，不下载也不弹窗。带上年份重跑，比如「常见片名 2021」。</p></div>
+        </details>
+        <details>
+          <summary>一条线路下不动会怎样？<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
+          <div class="answer"><p>Downie 同时下 3 个任务。某集在有空槽位、过了 45 秒宽限期还没有 .downiepart 也没有完成记录，就判这次源失败，自动换下一个校验过的备源重提交。Downie 被关掉 25 秒内会自动拉起并续上。</p></div>
+        </details>
+        <details>
+          <summary>会不会重复下载同一部？<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
+          <div class="answer"><p>Downie 对已经下载过的完全相同 URL 会弹确认框，把整个队列卡住。提交前脚本比对 History.db，优先挑没下过的源；本地已有同名文件就直接跳过。确实要重下用 --force。</p></div>
+        </details>
+        <details>
+          <summary>怎么知道进度和出错原因？<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
+          <div class="answer"><p>在 Tuna 里输入「下载影视 --status」，或终端跑 --status / --jobs；日志在 ~/.downie-movie/log.txt，自检用 --doctor。报告页在 ~/.downie-movie/report.html。</p></div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- 结尾：一个字就是按钮 -->
+  <section class="cta" aria-label="下载">
+    <a class="cta__band" href="dist/CEVTUO-F4D-1.0.app.zip" download aria-label="下载 Cevtuo F4D v1.0 macOS App：CEVTUO-F4D-1.0.app.zip">
+      <span class="cta__note">下载 Cevtuo F4D v1.0：macOS App 约 175 KB；Tuna 脚本约 31 KB（见上方「下载 Cevtuo F4D」）。</span>
+      <svg class="cta__arrow" viewBox="0 0 48 48" aria-hidden="true"><path d="M10 38L38 10M16 10h22v22"/></svg>
+      <span class="cta__word" aria-hidden="true">下载</span>
+    </a>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <p class="footer__mark" aria-hidden="true">F4D</p>
+  <div class="footer__row">
+    <div class="footer__places">
+      <a href="https://f4d.cevtuo.com/">f4d.cevtuo.com</a>
+      <a href="https://apps.cevtuogrnd.com/p/f4d.html">apps.cevtuogrnd.com/p/f4d.html</a>
+      <a href="https://github.com/cevtuocjw" rel="noopener">github.com/cevtuocjw</a>
+    </div>
+    <nav class="footer__links" aria-label="页脚">
+      <a href="#download">下载</a>
+      <a href="#install">安装步骤</a>
+      <a href="#how">下载流程</a>
+      <a href="#demo">演示视频</a>
+      <a href="#cli">命令行速查</a>
+      <a href="#faq">常见问题</a>
+      <a href="#top">回到顶部 ↑</a>
+    </nav>
+  </div>
+  <div class="footer__legal">
+    <span>© 2026 CEVTUO · Cevtuo F4D v1.0 · 2026-12-30</span>
+    <span>macOS App + Tuna 脚本 · Downie 4 直链下载</span>
+  </div>
+</footer>
+
+<script src="app.js?v=20261230f" defer></script>
+</body>
+</html>

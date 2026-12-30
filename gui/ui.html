@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CEVTUO F4D</title>
+<style>
+:root{
+  --ink:#050505; --paper:#ffffff; --soft:#f3f3f3; --mist:#e9e9e9; --line:#e4e4e4;
+  --mut:#6b6b6b; --mut2:#8c8c8c;
+  --serif:"Bodoni 72","Bodoni MT","Didot",Georgia,"Songti SC","STSong",serif;
+  --sans:"Helvetica Neue",Helvetica,Arial,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --mono:"SFMono-Regular",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--paper);color:var(--ink);font:14px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+/* ---------- masthead ---------- */
+.mast{background:var(--ink);color:#fff;position:sticky;top:0;z-index:10}
+.mast-in{max-width:1120px;margin:0 auto;padding:0 24px;height:66px;display:flex;align-items:center;gap:16px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand img{width:38px;height:38px;display:block}
+.brand .bw{line-height:1}
+.brand .bw small{display:block;font-size:10.5px;letter-spacing:.22em;color:#bfbfbf;margin-bottom:3px}
+.brand .bw b{font-family:var(--serif);font-size:25px;font-weight:700;letter-spacing:.01em;line-height:.9}
+.mast-r{margin-left:auto;display:flex;align-items:center;gap:0;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:#d6d6d6}
+.mast-r > *{padding:6px 14px;border-left:1px solid #2a2a2a;white-space:nowrap}
+.mast-r > *:first-child{border-left:0}
+.mstat{display:flex;align-items:center;gap:7px;background:transparent;border-top:0;border-right:0;border-bottom:0;border-left:1px solid #2a2a2a;color:#d6d6d6;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase}
+.mstat .led{width:6px;height:6px;border-radius:50%;background:#fff;display:inline-block}
+.mstat.off .led{background:transparent;box-shadow:inset 0 0 0 1.5px #8a8a8a}
+.mstat:hover,.mset:hover{color:#fff}
+.mset{background:#fff;color:var(--ink);border:0;font-weight:800;padding:7px 14px;letter-spacing:.08em;transition:opacity .15s}
+.mset:hover{opacity:.82;color:var(--ink)}
+.netbar{background:#fff;color:var(--ink);border-bottom:1px solid var(--ink);padding:8px 24px;font-size:12px;font-weight:700;display:none;text-align:center}
+
+/* ---------- layout ---------- */
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px 110px}
+
+/* ---------- command deck ---------- */
+.cmd{padding:38px 0 18px;border-bottom:1px solid var(--ink)}
+.cmdrow{display:flex;align-items:center;gap:14px}
+.cmdrow .arrow{font-family:var(--serif);font-size:32px;line-height:1;color:var(--ink);flex:none;padding-bottom:4px}
+.cmdrow input{flex:1;min-width:0;border:0;background:transparent;font-family:var(--serif);font-size:clamp(23px,2.6vw,31px);font-weight:600;letter-spacing:-.005em;color:var(--ink);padding:6px 0 8px;outline:none}
+.cmdrow input::placeholder{color:#9b9b9b;font-weight:400}
+.cmdrow input:focus-visible{outline:none}
+.go{background:var(--ink);color:#fff;border:0;padding:14px 22px;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;transition:opacity .15s,transform .1s}
+.go:hover{opacity:.8}
+.go:active{transform:translateY(1px)}
+.go:disabled{opacity:.4;cursor:default}
+.err{display:none;background:var(--ink);color:#fff;padding:16px 18px;margin-top:18px}
+.err.show{display:block}
+.err p{margin:0;font-size:13px;line-height:1.62;white-space:pre-wrap;word-break:break-word}
+.errrow{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.b{background:transparent;border:1px solid var(--ink);padding:7px 13px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;transition:background .15s,color .15s,opacity .15s}
+.b:hover{background:var(--ink);color:#fff}
+.b.solid{background:var(--ink);color:#fff}
+.b.solid:hover{opacity:.8}
+.b.inv{background:#fff;color:var(--ink);border-color:#fff}
+.b.inv:hover{background:#d9d9d9;color:var(--ink);border-color:#d9d9d9}
+.b.ghost{background:transparent;color:#fff;border-color:#585858}
+.b.ghost:hover{background:#fff;color:var(--ink);border-color:#fff}
+.b:disabled{opacity:.45;cursor:default}
+.warn{font-size:11.5px;color:#555;background:var(--soft);padding:8px 12px;margin:16px 0 0;display:none;letter-spacing:.01em}
+
+/* ---------- section bars ---------- */
+.sechead{display:flex;align-items:baseline;gap:10px;margin:38px 0 2px}
+.sechead h2{font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:800;margin:0}
+.sechead .count{font-family:var(--serif);font-size:15px;line-height:1;color:var(--ink)}
+.sechead .sp{flex:1}
+.tlink{background:transparent;border:0;padding:0;font-size:11.5px;letter-spacing:.04em;color:var(--mut);text-decoration:underline;text-decoration-color:#c4c4c4;text-underline-offset:4px}
+.tlink:hover{color:var(--ink);text-decoration-color:var(--ink)}
+
+/* ---------- job rows (editorial ledger) ---------- */
+.job{border-top:1px solid var(--line);padding:22px 0 18px}
+.job:first-of-type{border-top-color:var(--ink)}
+.jhead{display:flex;align-items:flex-start;gap:20px}
+.jt{flex:1;min-width:0}
+.jt h3{font-family:var(--serif);font-size:clamp(22px,2.4vw,29px);line-height:1.14;font-weight:700;letter-spacing:-.012em;margin:0;word-break:break-word}
+.jtag{display:inline-block;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);margin-left:10px;vertical-align:3px;white-space:nowrap;font-family:var(--sans);font-weight:700}
+.jmeta{margin:7px 0 0;font-size:12px;color:var(--mut);word-break:break-all;letter-spacing:.01em}
+.jnum{flex:none;text-align:right;white-space:nowrap}
+.jnum .num{display:block;font-family:var(--serif);font-size:52px;line-height:.8;font-weight:700;letter-spacing:-.02em}
+.jnum .num.word{font-size:23px;letter-spacing:.04em;text-transform:uppercase;padding-top:12px}
+.jnum .lab{display:block;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);margin-top:10px;font-weight:700}
+.jbox{display:flex;align-items:center;gap:14px;flex:none}
+.jbar{height:2px;background:var(--mist);margin-top:16px;overflow:hidden}
+.jbar i{display:block;height:100%;background:var(--ink);transition:width .5s cubic-bezier(.2,.7,.2,1)}
+.arch .jhead{cursor:pointer}
+.arch{padding:16px 0}
+.arch .jt h3{font-size:clamp(18px,1.9vw,22px);font-weight:600;color:#1f1f1f}
+.arch .jnum .num{font-size:20px;letter-spacing:.02em;padding-top:2px}
+.arch .jnum .lab{display:inline;margin:0 0 0 10px;font-size:10px}
+
+.actions{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin:18px 0 4px}
+.act{background:transparent;border:0;padding:4px 0;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);transition:opacity .15s}
+.act:hover{opacity:.5}
+.act.solid{background:var(--ink);color:#fff;padding:9px 14px}
+.act.solid:hover{opacity:.8}
+.act.muted{color:var(--mut)}
+
+.items{margin-top:14px;border-top:1px solid #efefef}
+.item{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:12px 36px;padding:17px 0 15px;align-items:start}
+.item + .item{border-top:1px solid #f1f1f1}
+.ik{display:block;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);font-weight:700;margin-bottom:5px}
+.ifn{font-size:15px;font-weight:700;line-height:1.35;word-break:break-all;letter-spacing:-.005em}
+.ist{margin-top:6px;font-size:12.5px;font-weight:700;letter-spacing:.01em}
+.ist.failed{color:var(--mut);font-weight:600}
+.ierr{margin-top:3px;font-size:12px;color:var(--mut);line-height:1.5;word-break:break-word}
+.iprog{height:2px;background:var(--mist);margin-top:9px;overflow:hidden}
+.iprog i{display:block;height:100%;background:var(--ink);transition:width .5s cubic-bezier(.2,.7,.2,1)}
+.cur{margin:0 0 9px;font-size:12px;color:var(--mut);letter-spacing:.01em;word-break:break-all}
+.cur b{color:var(--ink);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:flex;flex-direction:column;align-items:flex-start;gap:1px;background:var(--paper);border:1px solid var(--ink);padding:7px 11px 8px;text-align:left;max-width:100%;transition:background .12s,color .12s;color:var(--ink)}
+.chip b{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.chip span{font-size:10.5px;color:var(--mut);word-break:break-all;letter-spacing:.01em}
+.chip:hover{background:var(--ink);color:#fff}
+.chip:hover span{color:#cfcfcf}
+.chip.on{background:var(--ink);color:#fff}
+.chip.on span{color:#cfcfcf}
+.chip:disabled{opacity:.45;cursor:default}
+.chip.on:disabled{opacity:1}
+.next{margin-top:9px;background:transparent;border:0;padding:0;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.next:hover{opacity:.5}
+.donebox{background:var(--soft);padding:9px 12px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.donebox code{font-family:var(--mono);font-size:11.5px;color:#333;word-break:break-all;flex:1;min-width:180px}
+
+/* ---------- empty ---------- */
+.empty{padding:84px 0 40px;text-align:center}
+.empty .big{font-family:var(--serif);font-size:clamp(110px,18vw,190px);line-height:.78;letter-spacing:-.05em;margin:0;font-weight:700}
+.empty p{margin:26px 0 6px;font-size:16px;font-weight:700}
+.empty small{font-size:12px;color:var(--mut)}
+
+/* ---------- settings sheet ---------- */
+.backdrop{position:fixed;inset:0;background:rgba(0,0,0,.34);z-index:28}
+.sheet{position:fixed;top:0;right:0;bottom:0;width:min(470px,92vw);background:var(--paper);border-left:1px solid var(--ink);z-index:30;padding:26px 28px 46px;overflow:auto;animation:sheetin .22s cubic-bezier(.2,.7,.2,1)}
+@keyframes sheetin{from{transform:translateX(26px);opacity:.35}to{transform:none;opacity:1}}
+.sheet[hidden],.backdrop[hidden]{display:none}
+.shead{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid var(--ink);padding-bottom:16px}
+.shead h2{font-family:var(--serif);font-size:36px;line-height:1;margin:0;font-weight:700;letter-spacing:-.015em}
+.sclose{background:transparent;border:0;font-family:var(--serif);font-size:30px;line-height:1;padding:0 2px}
+.sclose:hover{opacity:.5}
+.ssec{margin-top:26px}
+.ssec h3{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;font-weight:800;margin:0 0 12px;color:var(--mut)}
+.ssec input[type=text]{width:100%;background:var(--soft);border:0;padding:11px 12px;font-size:13px;color:var(--ink);outline:none;font-family:var(--mono)}
+.ssec input[type=text]:focus{background:var(--mist)}
+.diractions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.note{margin:11px 0 0;font-size:12px;color:var(--mut);line-height:1.55;word-break:break-all}
+.trow{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;padding:13px 0;border-top:1px solid var(--line);cursor:pointer}
+.trow:first-of-type{border-top:0;padding-top:4px}
+.trow b{display:block;font-size:13.5px;font-weight:700}
+.trow small{display:block;font-size:12px;color:var(--mut);line-height:1.5;margin-top:2px}
+.sw{appearance:none;-webkit-appearance:none;width:38px;height:20px;background:#d2d2d2;position:relative;flex:none;margin:2px 0 0;cursor:pointer;transition:background .15s;border:0;border-radius:0}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;background:#fff;transition:left .15s}
+.sw:checked{background:var(--ink)}
+.sw:checked::after{left:20px}
+.sfoot{margin-top:28px;font-size:11.5px;color:var(--mut2);letter-spacing:.02em}
+
+/* ---------- modal ---------- */
+.modal{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.46);display:flex;align-items:center;justify-content:center;padding:20px}
+.modal[hidden]{display:none}
+.mbox{width:min(430px,100%);background:var(--paper);border:1px solid var(--ink);padding:24px 24px 20px;animation:sheetin .16s ease-out}
+.mbox h3{font-family:var(--serif);font-size:26px;line-height:1.1;margin:0 0 10px;font-weight:700}
+.mbox p{margin:0 0 20px;font-size:13px;line-height:1.6;color:#3c3c3c}
+.mrow{display:flex;justify-content:flex-end;gap:10px}
+
+/* ---------- toast ---------- */
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(12px);background:var(--ink);color:#fff;padding:11px 18px;font-size:12.5px;letter-spacing:.01em;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;max-width:82vw;z-index:50;line-height:1.5;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.spin{display:inline-block;width:10px;height:10px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-1px;margin-right:7px}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+@media (max-width:760px){
+  .mast-in{height:auto;padding:12px 16px;flex-wrap:wrap;gap:10px}
+  .mast-r{width:100%;margin-left:0;flex-wrap:wrap;font-size:10.5px}
+  .mast-r > *{padding:4px 10px}
+  .wrap{padding:0 16px 80px}
+  .cmd{padding:26px 0 16px}
+  .cmdrow .arrow{display:none}
+  .go{padding:12px 16px}
+  .jhead{flex-wrap:wrap;gap:12px}
+  .jnum .num{font-size:42px}
+  .item{grid-template-columns:1fr;gap:10px}
+  .sheet{padding:22px 20px 40px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
+</style>
+</head>
+<body>
+<header class="mast">
+  <div class="mast-in">
+    <div class="brand">
+      <img src="/static/logo.svg" alt="CEVTUO F4D">
+      <div class="bw"><small>CEVTUO</small><b>F4D</b></div>
+    </div>
+    <div class="mast-r">
+      <span class="mstat off" id="dlPill"><i class="led"></i><span id="dlText">DOWNIE 4</span></span>
+      <button class="mstat" id="destBtn" type="button" title="Change destination">SAVE TO …</button>
+      <button class="mset" id="setBtn" type="button" aria-expanded="false" aria-controls="drawer">SETTINGS</button>
+    </div>
+  </div>
+</header>
+<div class="netbar" id="netBar">Local backend unreachable — is CEVTUO F4D still running? Retrying…</div>
+
+<div class="backdrop" id="backdrop" hidden></div>
+<aside class="sheet" id="drawer" hidden aria-label="Settings">
+  <div class="shead"><h2>Settings</h2><button class="sclose" id="setClose" type="button" aria-label="Close settings">×</button></div>
+  <section class="ssec">
+    <h3>Destination</h3>
+    <input type="text" id="destInput" placeholder="Default: external drive if mounted, else ~/Downloads" autocomplete="off" spellcheck="false" aria-label="Download destination folder">
+    <div class="diractions">
+      <button class="b solid" id="destSave" type="button">Save</button>
+      <button class="b" id="destPick" type="button">Choose folder…</button>
+      <button class="b" id="destReset" type="button">Reset</button>
+    </div>
+    <p class="note" id="destNote"></p>
+  </section>
+  <section class="ssec">
+    <h3>Behaviour</h3>
+    <label class="trow"><span><b>Auto-switch source on failure</b><small>If an episode shows no progress for 45 seconds, resubmit the next verified backup source.</small></span><input class="sw" type="checkbox" id="optFailover" checked></label>
+    <label class="trow"><span><b>Start automatically after resolving</b><small>When off, jobs stop at Ready and wait for you to press Start.</small></span><input class="sw" type="checkbox" id="optAutoStart" checked></label>
+    <label class="trow"><span><b>Notify when a job finishes</b><small>Posts a macOS notification once every item is done.</small></span><input class="sw" type="checkbox" id="optNotify" checked></label>
+  </section>
+  <p class="sfoot">Changes save immediately · Esc closes this panel</p>
+</aside>
+
+<main class="wrap">
+  <section class="cmd" aria-label="New download">
+    <form class="cmdrow" id="newForm">
+      <span class="arrow" aria-hidden="true">→</span>
+      <input id="input" placeholder="Paste a link or .m3u8 — or type a title and year" autocomplete="off" spellcheck="false" aria-label="Title or link">
+      <button class="go" id="goBtn" type="submit">Download</button>
+    </form>
+    <div class="err" id="errBox" role="alert">
+      <p id="errText"></p>
+      <div class="errrow">
+        <button class="b inv" id="sniffBtn" style="display:none" type="button">Hand this page to Downie 4</button>
+        <button class="b ghost" id="errClose" type="button">Dismiss</button>
+      </div>
+    </div>
+  </section>
+
+  <p class="warn" id="warn"></p>
+  <div id="jobs"><div class="empty"><p class="big">F4D</p><p>Loading…</p></div></div>
+</main>
+
+<div class="modal" id="modal" hidden>
+  <div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <h3 id="mTitle"></h3>
+    <p id="mText"></p>
+    <div class="mrow"><button class="b" id="mCancel" type="button">Cancel</button><button class="b solid" id="mOk" type="button">Confirm</button></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  var state = {jobs:[], settings:{}, downie:{}, warnings:[], home:''};
+  var BUSY = false, netFails = 0, sniffUrl = '', lastSig = '';
+  var expanded = {};
+  var prevBytes = {};
+  var sheetOpen = false, modalResolve = null;
+  var $ = function(id){ return document.getElementById(id); };
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function toast(msg, ms){ var t=$('toast'); t.textContent=msg||''; t.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(function(){t.classList.remove('show');}, ms||2800); }
+  function showError(msg, url){ sniffUrl=url||''; $('errText').textContent=msg||'Something went wrong.'; $('sniffBtn').style.display=sniffUrl?'':'none'; $('errBox').classList.add('show'); }
+  function clearError(){ $('errBox').classList.remove('show'); sniffUrl=''; }
+  function fmtBytes(n){ n=n||0; if(n>=1073741824) return (n/1073741824).toFixed(2)+' GB'; if(n>=1048576) return (n/1048576).toFixed(1)+' MB'; if(n>=1024) return (n/1024).toFixed(0)+' KB'; return n+' B'; }
+  function fmtRate(bps){ if(!bps) return ''; if(bps>=1048576) return (bps/1048576).toFixed(1)+' MB/s'; return (bps/1024).toFixed(0)+' KB/s'; }
+  function host(u){ try{ return new URL(u).host; }catch(e){ return (u||'').slice(0,40); } }
+  function shortDir(d){ if(!d) return ''; var h=state.home||''; return (h && d.indexOf(h)===0) ? '~'+d.slice(h.length) : d; }
+  function fmtTime(ts){ if(!ts) return ''; var d=new Date(ts*1000); function p(n){return n<10?'0'+n:''+n;} return p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes()); }
+  function api(path, body){ var opt=body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}; return fetch(path,opt).then(function(r){ return r.json(); }); }
+
+  /* ---- legacy record labels / messages -> English display ---- */
+  var ITEM_ST = {pending:'Waiting', submitted:'Preparing in Downie', queued:'Queued in Downie', downloading:'Downloading', done:'Done', failed:'Failed'};
+  var JOB_ST = {prepared:'Ready', watching:'Downloading', submitted:'Downloading', done:'Done', partial:'Partial', failed:'Failed', stopped:'Stopped', timeout:'Timed out'};
+  var NOTE_EN = {'本地已有，跳过':'Already on disk'};
+  var ERR_EN = {'已手动停止':'Stopped by user', '所有候选源都被 Downie 拒绝或下载失败':'Downie rejected or failed every source'};
+  function labelEn(l, it){ if(!l) return (it && it.key) ? ('Episode '+pad2(it.key)) : 'Feature'; if(l==='正片') return 'Feature'; var m=/^第(\d+)集$/.exec(l); if(m) return 'Episode '+m[1]; return l; }
+  function pad2(n){ return n<10?'0'+n:''+n; }
+  function errEn(e){ return ERR_EN[e]||e||''; }
+  function noteEn(n){ return NOTE_EN[n]||n||''; }
+
+  function isFinished(j){ return ['done','partial','failed','stopped','timeout'].indexOf(j.status)>=0; }
+
+  function jobProgress(j){
+    var all=j.items||[]; if(!all.length) return 0;
+    var s=0; all.forEach(function(it){
+      if(it.status==='done') s+=1;
+      else if(it.status==='downloading' && it.part_pct!=null) s+=it.part_pct/100;
+    });
+    return Math.max(0, Math.min(100, Math.round(s*100/all.length)));
+  }
+  function bigStat(j){
+    var all=j.items||[]; var done=all.filter(function(i){return i.status==='done';}).length;
+    if (isFinished(j)) {
+      var w={done:'Done',partial:'Partial',failed:'Failed',stopped:'Stopped',timeout:'Timed out'}[j.status]||j.status;
+      return {word:w, num: done+'/'+all.length, lab:'', small:true};
+    }
+    if (j.paused) return {word:'Paused', num: done+'/'+all.length, lab:'', small:true};
+    if (j.status==='prepared') return {word:'Ready', num: done+'/'+all.length, lab:'', small:true};
+    if (all.length===1 && all[0].status==='downloading' && all[0].part_pct!=null) return {word:null, num: all[0].part_pct+'%', lab:'Downloading', small:false};
+    return {word:null, num: done+'/'+all.length, lab: JOB_ST[j.status]||j.status, small:false};
+  }
+
+  function itemHtml(j, it){
+    var st = ITEM_ST[it.status]||it.status;
+    var extra = '';
+    if (it.status==='downloading') {
+      if (it.part_pct!=null) extra += ' · ' + it.part_pct + '%';
+      if (it.part_bytes) extra += ' · ' + fmtBytes(it.part_bytes) + (it.part_total ? ' of ' + fmtBytes(it.part_total) : '');
+      if (it._speed) extra += ' · ' + fmtRate(it._speed);
+    }
+    if (it.status==='done') {
+      if (it.file_size) extra += ' · ' + fmtBytes(it.file_size);
+      if (it.note) extra += ' · ' + noteEn(it.note);
+    }
+    var h = '<div class="item"><div>';
+    h += '<span class="ik">'+esc(labelEn(it.label, it))+'</span>';
+    h += '<div class="ifn">'+esc(it.file_title)+'.mp4</div>';
+    h += '<div class="ist '+esc(it.status)+'">'+esc(st)+esc(extra)+'</div>';
+    if (it.status==='downloading' && it.part_pct!=null) h += '<div class="iprog"><i style="width:'+it.part_pct+'%"></i></div>';
+    if (it.status==='failed' && it.error) h += '<div class="ierr">'+esc(errEn(it.error))+'</div>';
+    h += '</div><div>';
+    if (it.status==='done') {
+      h += '<div class="donebox"><code>'+esc(it.file||((j.dest||'')+'/'+it.file_title+'.mp4'))+'</code>';
+      if (it.file) h += '<button class="b" type="button" data-act="reveal" data-id="'+esc(j.id)+'" data-key="'+esc(it.key)+'">Reveal in Finder</button>';
+      h += '</div>';
+    } else {
+      if (it.current) {
+        var inf = it.current.info||{};
+        h += '<p class="cur">'+(it.sniff ? '<b>Downie sniff</b> · '+esc(host(it.current.url)) : 'Source · <b>'+esc(host(it.current.url))+'</b> · '+esc(inf.resolution||'unknown resolution')+' · '+esc(inf.segments?Number(inf.segments).toLocaleString('en-US')+' segments':'?'))+'</p>';
+      }
+      h += '<div class="chips">';
+      (it.sources||[]).forEach(function(src, si){
+        var info=src.info||{}; var on=si===it.source_idx;
+        var tag = si===0 ? 'Main' : ('Backup '+si);
+        var sub = it.sniff ? 'handed to Downie' : (esc(host(src.url))+' · '+esc(info.segments?Number(info.segments).toLocaleString('en-US')+' seg':(info.kind||'?')));
+        h += '<button class="chip'+(on?' on':'')+'" type="button" data-act="switch" data-id="'+esc(j.id)+'" data-key="'+esc(it.key)+'" data-idx="'+si+'"'+(it.sniff?' disabled':'')+' title="'+(it.sniff?'Downie sniffs this page; no manual source switch':'Switch to this source and resubmit to Downie')+'"><b>'+tag+' · '+esc(info.resolution||'unknown')+'</b><span>'+sub+'</span></button>';
+      });
+      h += '</div>';
+      if ((it.sources||[]).length>1 && !it.sniff) h += '<button class="next" type="button" data-act="next" data-id="'+esc(j.id)+'" data-key="'+esc(it.key)+'">Next source →</button>';
+    }
+    h += '</div></div>';
+    return h;
+  }
+
+  function jobHtml(j){
+    var all=j.items||[]; var done=all.filter(function(i){return i.status==='done';}).length;
+    var fin=isFinished(j); var collapsed=fin && !expanded[j.id];
+    var bs=bigStat(j);
+    var kind = j.sniff ? 'Downie sniff' : (j.is_tv ? 'Series' : 'Film');
+    var totalSize = all.reduce(function(a,i){return a+(i.file_size||0);},0);
+    var pct = jobProgress(j);
+    var h = '<article class="job'+(fin?' arch':'')+'" data-id="'+esc(j.id)+'">';
+    h += '<div class="jhead" data-act="toggle" data-id="'+esc(j.id)+'">';
+    h += '<div class="jt"><h3>'+esc(j.title)+(j.year?' <span style="font-weight:400">('+esc(j.year)+')</span>':'')+'<span class="jtag">'+esc(kind)+'</span></h3>';
+    h += '<p class="jmeta">'+esc(shortDir(j.dest||''))+(fin?' · '+done+' of '+all.length+' done'+(totalSize?' · '+fmtBytes(totalSize):'')+(j.finished_at?' · '+fmtTime(j.finished_at):''):'')+' · '+esc(j.id)+'</p></div>';
+    h += '<div class="jnum">'+(bs.word?'<span class="num word">'+esc(bs.word)+'</span>':'<span class="num">'+esc(bs.num)+'</span>')+(bs.lab?'<span class="lab">'+esc(bs.lab)+'</span>':'')+'</div>';
+    if (fin) h += '<div class="jbox"><button class="tlink" type="button" data-act="toggle" data-id="'+esc(j.id)+'">'+(collapsed?'Details':'Hide')+'</button></div>';
+    h += '</div>';
+    if (!collapsed) h += '<div class="jbar" aria-hidden="true"><i style="width:'+pct+'%"></i></div>';
+    if (!collapsed) {
+      h += '<div class="actions">';
+      if (j.status==='prepared' && all.some(function(i){return i.status==='pending';})) h += '<button class="act solid" type="button" data-act="start" data-id="'+esc(j.id)+'">Start download</button>';
+      if (j.status==='watching'||j.status==='submitted'||(j.status==='prepared'&&j.paused)) {
+        if (j.paused) h += '<button class="act solid" type="button" data-act="resume" data-id="'+esc(j.id)+'">Resume</button>';
+        else h += '<button class="act" type="button" data-act="pause" data-id="'+esc(j.id)+'">Pause</button>';
+        h += '<button class="act" type="button" data-act="stop" data-id="'+esc(j.id)+'">Stop</button>';
+      }
+      if ((j.status==='failed'||j.status==='stopped'||j.status==='partial') && all.some(function(i){return i.status==='failed';})) h += '<button class="act solid" type="button" data-act="retry" data-id="'+esc(j.id)+'">Retry unfinished</button>';
+      h += '<button class="act" type="button" data-act="open" data-id="'+esc(j.id)+'">Open folder</button>';
+      h += '<button class="act muted" type="button" data-act="del" data-id="'+esc(j.id)+'">Delete record</button>';
+      h += '</div><div class="items">';
+      all.forEach(function(it){ h += itemHtml(j, it); });
+      h += '</div>';
+    }
+    h += '</article>';
+    return h;
+  }
+
+  function render(){
+    var s=state; var dl=s.downie||{};
+    $('dlText').textContent = 'Downie 4' + (dl.version ? ' '+dl.version : '') + (dl.running ? ' · online' : ' · offline');
+    $('dlPill').className = 'mstat' + (dl.running ? '' : ' off');
+    var eff = s.settings.dest || s.settings.default_dest || '';
+    $('destBtn').textContent = 'SAVE TO ' + shortDir(eff);
+    $('destBtn').title = 'Current destination: ' + eff + ' (click to change)';
+    var di=$('destInput'); if (document.activeElement!==di) di.value = s.settings.dest || '';
+    $('destNote').textContent = 'Currently saving to ' + shortDir(eff) + (s.settings.dest ? ' (custom)' : ' (default: external drive if mounted, otherwise ~/Downloads)') + '. Applies to new jobs.';
+    $('optFailover').checked=!!s.settings.auto_failover; $('optAutoStart').checked=!!s.settings.auto_start; $('optNotify').checked=!!s.settings.notify;
+    var wn=$('warn'); if ((s.warnings||[]).length){ wn.style.display='block'; wn.textContent = s.warnings[0]; } else wn.style.display='none';
+    var jobs=s.jobs||[]; var active=jobs.filter(function(j){return !isFinished(j);}); var fin=jobs.filter(isFinished);
+    var box=$('jobs');
+    if (!jobs.length){ box.innerHTML='<div class="empty"><p class="big">F4D</p><p>No downloads yet.</p><small>Paste a link or .m3u8 address, or type a title and year.</small></div>'; return; }
+    var html='';
+    if (active.length) {
+      html += '<div class="sechead"><h2>Active</h2><span class="count">'+active.length+'</span><span class="sp"></span><button class="tlink" type="button" data-act="clearall">Clear all records</button></div>';
+      active.forEach(function(j){ html += jobHtml(j); });
+    }
+    if (fin.length) {
+      var allOpen = fin.every(function(j){ return !!expanded[j.id]; });
+      html += '<div class="sechead"><h2>Archive</h2><span class="count">'+fin.length+'</span><span class="sp"></span>';
+      html += '<button class="tlink" type="button" data-act="expandall" data-open="'+(allOpen?'0':'1')+'">'+(allOpen?'Collapse all':'Expand all')+'</button>';
+      html += '<button class="tlink" type="button" data-act="clearfinished">Clear finished</button></div>';
+      fin.forEach(function(j){ html += jobHtml(j); });
+    } else if (!active.length) {
+      html += '<div class="sechead"><span class="sp"></span><button class="tlink" type="button" data-act="clearall">Clear all records</button></div>';
+    }
+    box.innerHTML = html;
+  }
+
+  function computeSpeeds(s){
+    var now = s.now || (Date.now()/1000);
+    (s.jobs||[]).forEach(function(j){
+      (j.items||[]).forEach(function(it){
+        var k=j.id+':'+it.key; var cur=it.part_bytes||0; var prev=prevBytes[k];
+        if (prev && cur>prev.b && it.status==='downloading'){ var dt=now-prev.t; if (dt>0.5) it._speed=(cur-prev.b)/dt; }
+        prevBytes[k]={b:cur,t:now};
+      });
+    });
+  }
+  function poll(){
+    if (document.hidden) return;
+    api('/api/state').then(function(s){
+      netFails=0; $('netBar').style.display='none';
+      if(!s||!s.jobs) return;
+      computeSpeeds(s);
+      var sig=JSON.stringify([s.jobs, s.settings, s.downie, s.warnings]);
+      state=s;
+      if (!BUSY && sig!==lastSig){ lastSig=sig; render(); }
+    }).catch(function(){ netFails++; if(netFails>=2) $('netBar').style.display='block'; });
+  }
+  function forceRender(){ lastSig=''; if(!BUSY) render(); }
+
+  /* ---- confirm modal ---- */
+  function confirmModal(title, text, okLabel){
+    return new Promise(function(resolve){
+      modalResolve=resolve; $('mTitle').textContent=title; $('mText').textContent=text; $('mOk').textContent=okLabel||'Confirm';
+      $('modal').hidden=false; setTimeout(function(){ $('mCancel').focus(); }, 30);
+    });
+  }
+  function closeModal(v){ $('modal').hidden=true; var r=modalResolve; modalResolve=null; if (r) r(v); }
+  $('mOk').addEventListener('click', function(){ closeModal(true); });
+  $('mCancel').addEventListener('click', function(){ closeModal(false); });
+  $('modal').addEventListener('click', function(e){ if (e.target.id==='modal') closeModal(false); });
+
+  /* ---- settings sheet ---- */
+  function toggleSheet(open){ sheetOpen = (open===undefined)? !sheetOpen : !!open; $('drawer').hidden=!sheetOpen; $('backdrop').hidden=!sheetOpen; $('setBtn').setAttribute('aria-expanded', String(sheetOpen)); }
+  $('setBtn').addEventListener('click', function(){ toggleSheet(); });
+  $('destBtn').addEventListener('click', function(){ toggleSheet(true); $('destInput').focus(); $('destInput').select(); });
+  $('setClose').addEventListener('click', function(){ toggleSheet(false); });
+  $('backdrop').addEventListener('click', function(){ toggleSheet(false); });
+
+  function saveDest(v){ return api('/api/settings',{dest:v}).then(function(r){ if (r.error){ showError(r.error); return false; } toast(v ? 'Destination changed to '+shortDir(v) : 'Destination reset to default'); poll(); return true; }); }
+  $('destSave').addEventListener('click', function(){ saveDest(($('destInput').value||'').trim()).catch(function(){ toast('Backend not responding'); }); });
+  $('destReset').addEventListener('click', function(){ $('destInput').value=''; saveDest('').catch(function(){ toast('Backend not responding'); }); });
+  function pickDestFallback(){
+    var btn=$('destPick'); btn.disabled=true;
+    api('/api/pick-dest',{}).then(function(r){ btn.disabled=false; if (r && r.path){ $('destInput').value=r.path; return saveDest(r.path); } return null; }).catch(function(){ btn.disabled=false; toast('Backend not responding'); });
+  }
+  $('destPick').addEventListener('click', function(){
+    var btn=$('destPick'); btn.disabled=true;
+    if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.pickDir){
+      window.webkit.messageHandlers.pickDir.postMessage('pick');
+    } else { pickDestFallback(); }
+  });
+  window.__pickDestResult = function(path){
+    var btn=$('destPick'); btn.disabled=false;
+    if (path){ $('destInput').value = path; saveDest(path).catch(function(){ toast('Backend not responding'); }); }
+  };
+
+  ['optFailover','optAutoStart','optNotify'].forEach(function(id){
+    $(id).addEventListener('change', function(){ api('/api/settings',{auto_failover:$('optFailover').checked, auto_start:$('optAutoStart').checked, notify:$('optNotify').checked}).catch(function(){ toast('Backend not responding'); }); });
+  });
+
+  /* ---- job interactions ---- */
+  $('jobs').addEventListener('click', function(ev){
+    var b=ev.target.closest('[data-act]'); if(!b) return;
+    var act=b.getAttribute('data-act'), id=b.getAttribute('data-id');
+    if (act==='toggle'){
+      if (!isFinished((state.jobs||[]).find(function(x){return x.id===id;})||{})) return;
+      if (expanded[id]) delete expanded[id]; else expanded[id]=true; forceRender(); return;
+    }
+    if (act==='expandall'){ var open=b.getAttribute('data-open')==='1'; expanded={}; if(open) (state.jobs||[]).filter(isFinished).forEach(function(j){ expanded[j.id]=true; }); forceRender(); return; }
+    if (act==='open'){ api('/api/job/open',{id:id}).catch(function(){}); return; }
+    if (act==='reveal'){ api('/api/job/reveal',{id:id,key:+b.getAttribute('data-key')}).then(function(r){ if(r.notice) toast(r.notice); }).catch(function(){ toast('Backend not responding'); }); return; }
+    if (act==='del'){
+      var j=(state.jobs||[]).find(function(x){return x.id===id;})||{};
+      var active = !isFinished(j) && !j.paused;
+      confirmModal('Delete record?', 'The job record is removed; downloaded files stay on disk.' + (active ? ' This job is still active: Downie may keep downloading what it already started, and CEVTUO F4D will stop tracking it.' : ''), 'Delete record')
+        .then(function(ok){ if(!ok) return; api('/api/job/delete',{id:id}).then(function(r){ toast(r.notice||'Record deleted (files kept)'); poll(); }).catch(function(){ toast('Backend not responding'); }); });
+      return;
+    }
+    if (act==='clearfinished' || act==='clearall'){
+      var which = act==='clearall' ? 'all' : 'finished';
+      var fin=(state.jobs||[]).filter(isFinished);
+      var n = act==='clearall' ? (state.jobs||[]).length : fin.length;
+      confirmModal(act==='clearall'?'Clear all records?':'Clear finished records?', 'Removes '+n+' job record'+(n===1?'':'s')+'. Downloaded files and any download already running in Downie are not touched.', 'Clear')
+        .then(function(ok){ if(!ok) return; api('/api/jobs/clear',{which:which}).then(function(r){ if(r.notice){ showError(r.notice); return; } expanded={}; toast('Cleared '+r.removed+' record'+(r.removed===1?'':'s')); poll(); }).catch(function(){ toast('Backend not responding'); }); });
+      return;
+    }
+    if (act==='pause'){ api('/api/job/pause',{id:id,paused:true}).then(function(){ toast('Paused tracking. Files Downie already started will finish there.', 3600); poll(); }).catch(function(){ toast('Backend not responding'); }); return; }
+    if (act==='resume'){ api('/api/job/pause',{id:id,paused:false}).then(function(){ toast('Resumed'); poll(); }).catch(function(){ toast('Backend not responding'); }); return; }
+    if (act==='stop'){ api('/api/job/stop',{id:id}).then(function(){ toast('Stopped'); poll(); }).catch(function(){ toast('Backend not responding'); }); return; }
+    if (act==='start'){ b.disabled=true; api('/api/job/start',{id:id}).then(function(r){ if(r.notice) toast(r.notice); else toast('Submitted to Downie 4'); poll(); }).catch(function(){ toast('Backend not responding'); }); return; }
+    if (act==='retry'){ api('/api/job/retry',{id:id}).then(function(r){ if(!r.notice) return api('/api/job/start',{id:id}); return r; }).then(function(r){ toast((r&&r.notice)||'Resubmitted'); poll(); }).catch(function(){ toast('Backend not responding'); }); return; }
+    if (act==='switch'){ var idx=+b.getAttribute('data-idx'), key=+b.getAttribute('data-key'); api('/api/job/switch',{id:id,key:key,idx:idx}).then(function(r){ toast(r.notice||('Switched to source #'+(idx+1)), 4200); poll(); }).catch(function(){ toast('Backend not responding'); }); return; }
+    if (act==='next'){ var jj=(state.jobs||[]).find(function(x){return x.id===id;}); var it=jj && (jj.items||[]).find(function(i){return i.key===(+b.getAttribute('data-key'));}); if(!it) return; var n=(it.source_idx+1)%(it.sources||[]).length; api('/api/job/switch',{id:id,key:it.key,idx:n}).then(function(r){ toast(r.notice||('Switched to source #'+(n+1)), 4200); poll(); }).catch(function(){ toast('Backend not responding'); }); return; }
+  });
+
+  /* ---- new download ---- */
+  $('errClose').addEventListener('click', clearError);
+  $('sniffBtn').addEventListener('click', function(){
+    var url=sniffUrl; if(!url) return;
+    $('sniffBtn').disabled=true; $('sniffBtn').textContent='Handing over…';
+    api('/api/sniff',{url:url}).then(function(r){
+      $('sniffBtn').disabled=false; $('sniffBtn').textContent='Hand this page to Downie 4';
+      if (r.error){ showError(r.error, url); return; }
+      clearError(); toast('Handed to Downie 4: '+(r.job && r.job.title || '')); poll();
+    }).catch(function(){ $('sniffBtn').disabled=false; $('sniffBtn').textContent='Hand this page to Downie 4'; toast('Backend not responding'); });
+  });
+
+  $('newForm').addEventListener('submit', function(ev){
+    ev.preventDefault();
+    var raw=($('input').value||'').trim(); if(!raw||BUSY) return;
+    BUSY=true; $('goBtn').disabled=true; $('goBtn').innerHTML='<span class="spin"></span>Resolving'; clearError();
+    api('/api/plan',{input:raw}).then(function(r){
+      BUSY=false; $('goBtn').disabled=false; $('goBtn').textContent='Download';
+      if (r.error){ showError(r.error, r.sniff_url||''); return; }
+      $('input').value='';
+      toast(r.notice||('Started: '+(r.job && r.job.title || raw)));
+      poll();
+    }).catch(function(){ BUSY=false; $('goBtn').disabled=false; $('goBtn').textContent='Download'; showError('Backend not responding — reopen CEVTUO F4D.app.'); });
+  });
+
+  document.addEventListener('keydown', function(e){
+    if ((e.metaKey||e.ctrlKey) && (e.key==='k'||e.key==='K')){ e.preventDefault(); $('input').focus(); $('input').select(); }
+    if (e.key==='Escape'){ if (!$('modal').hidden) closeModal(false); else if (sheetOpen) toggleSheet(false); }
+  });
+  document.addEventListener('visibilitychange', poll);
+  var q=new URLSearchParams(location.search).get('add');
+  if (q){ $('input').value=q; setTimeout(function(){ $('newForm').dispatchEvent(new Event('submit',{cancelable:true})); }, 400); }
+  poll(); setInterval(poll, 2000);
+  window.__f4d={get state(){return state;}, poll:poll, render:render, forceRender:forceRender, showError:showError, toggleSheet:toggleSheet, confirmModal:confirmModal};
+})();
+</script>
+</body>
+</html>

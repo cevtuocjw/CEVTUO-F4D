@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-label="Cevtuo F4D">
+  <rect width="1024" height="1024" fill="#050505"/>
+  <g fill="#ffffff" transform="translate(512 512) scale(0.95) translate(-512 -464)">
+    <polygon points="175.5,206.1 90.4,232.0 116.3,326.7"/>
+    <polygon points="303.5,176.5 360.5,167.6 244.3,327.5 194.0,331.9"/>
+    <polygon points="433.0,175.8 457.4,263.1 371.6,288.2"/>
+    <rect x="120" y="380" width="92" height="380"/>
+    <rect x="120" y="548" width="170" height="92"/>
+    <polygon points="490,380 580,380 580,552 604,552 604,644 580,644 580,760 488,760 488,644 340,644 340,552"/>
+    <path fill-rule="evenodd" d="M652,380 H744 A190,190 0 0 1 744,760 H652 Z M744,472 A98,98 0 0 1 744,668 Z"/>
+  </g>
+</svg>
